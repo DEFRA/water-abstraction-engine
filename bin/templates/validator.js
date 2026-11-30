@@ -4,7 +4,7 @@
  * @module __MODULE_NAME__
  */
 
-import Joi from 'joi'
+import Joi from 'water-abstraction-engine/wrappers/joi.wrapper.js'
 
 /**
  * Validates data submitted for the '' page
