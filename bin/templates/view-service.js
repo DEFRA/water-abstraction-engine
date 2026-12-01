@@ -5,7 +5,7 @@
  */
 
 import __PRESENTER_NAME__ from '__PRESENTER_PATH__'
-import FetchSessionDal from '__FETCH_SESSION_DAL_PATH__'
+import FetchSessionDal from 'water-abstraction-engine/dal/fetch-session.dal.js'
 
 /**
  * Orchestrates fetching and presenting the data for the '' page

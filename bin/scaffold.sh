@@ -118,9 +118,7 @@ render_file() {
   local function_name
   function_name=$(to_camel_case_from_filename "$(basename "$output_path")")
 
-  sed -e "s#__BASE_PRESENTER_PATH__#${RELATIVE_UP_PATH}presenters/base.presenter.js#g" \
-      -e "s#__FETCH_SESSION_DAL_PATH__#${RELATIVE_UP_PATH}dal/fetch-session.dal.js#g" \
-      -e "s#__PRESENTER_PATH__#${RELATIVE_UP_PATH}presenters/${REL_DIR}/${RAW_NAME}.presenter.js#g" \
+  sed -e "s#__PRESENTER_PATH__#${RELATIVE_UP_PATH}presenters/${REL_DIR}/${RAW_NAME}.presenter.js#g" \
       -e "s#__VALIDATOR_PATH__#${RELATIVE_UP_PATH}validators/${REL_DIR}/${RAW_NAME}.validator.js#g" \
       -e "s/__PRESENTER_NAME__/${PASCAL_NAME}Presenter/g" \
       -e "s/__VALIDATOR_NAME__/${PASCAL_NAME}Validator/g" \
@@ -145,9 +143,7 @@ render_test_file() {
     return
   fi
 
-  sed -e "s#__FETCH_SESSION_DAL_TEST_PATH__#${RELATIVE_UP_PATH}../src/dal/fetch-session.dal.js#g" \
-      -e "s#__REQUIRE_PATH__#${require_path}#g" \
-      -e "s#__STUBS_SESSION_PATH__#${RELATIVE_UP_PATH}support/stubs/session.stub.js#g" \
+  sed -e "s#__REQUIRE_PATH__#${require_path}#g" \
       -e "s/__DESCRIBE_LABEL__/${describe_label}/g" \
       -e "s/__MODULE_NAME__/${module_name}/g" \
       "$template" > "$output_path"
@@ -274,7 +270,7 @@ render_source_and_test() {
   if [ -n "$TEST_TEMPLATE" ]; then
     DESCRIBE_BASE="${REL_DIR:+${REL_DIR}/}${RAW_NAME}"
     DESCRIBE_LABEL="$(path_to_describe_label "$DESCRIBE_BASE") $TYPE" # Test describe block
-    REQUIRE_PATH="${RELATIVE_UP_PATH}../app/${SUBFOLDER}/${REL_DIR}/${SOURCE_FILE}"
+    REQUIRE_PATH="${RELATIVE_UP_PATH}../src/${SUBFOLDER}/${REL_DIR}/${SOURCE_FILE}"
 
     render_test_file "$TEST_TEMPLATE" "$TEST_OUTPUT" "$MODULE_NAME" "$REQUIRE_PATH" "$DESCRIBE_LABEL"
 
