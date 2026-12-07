@@ -156,6 +156,7 @@ export const NOTIFY_TEMPLATES = Object.freeze({
     existingUserVerificationEmail: 'd9654596-a533-47e9-aa27-2cf869c6aa13',
     newUserVerificationEmail: '3d25b496-abbd-49bb-b943-016019082988',
     passwordResetEmail: 'a699123a-fa28-4938-8d64-5729a36f4437',
+    securityCodeLetter: '922099a9-c4df-4bb7-897a-6326974ebb07',
     verificationEmail: '45b79d3a-39f2-44cf-b8f9-012c952dbd92'
   }
 })
