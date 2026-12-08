@@ -8,6 +8,7 @@ import { Model } from 'objection'
 import BaseModel from './base.model.js'
 import LicenceDocumentHeaderModel from './licence-document-header.model.js'
 import LicenceEntityModel from './licence-entity.model.js'
+import UserModel from './user.model.js'
 
 /**
  * Represents an instance of a user verification record
@@ -59,6 +60,15 @@ export default class UserVerificationModel extends BaseModel {
           to: 'licenceEntities.id'
         },
         modelClass: LicenceEntityModel,
+        relation: Model.BelongsToOneRelation
+      },
+      // The user that is claiming the licences
+      user: {
+        join: {
+          from: 'userVerifications.userId',
+          to: 'users.id'
+        },
+        modelClass: UserModel,
         relation: Model.BelongsToOneRelation
       }
     }

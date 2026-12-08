@@ -15,6 +15,7 @@ import { generateUUID, generateVerificationCode } from '../generators.js'
  * - `verificationCode` - [random verification code]
  * - `verificationMethod` - post (all verification is done by post)
  * - `companyEntityId` - [random UUID]
+ * - `userId` - [random UUID]
  * - `verifiedAt` - null (indicates not yet verified)
  *
  * @param {object} [data] - Any data you want to use instead of the defaults used here or in the database
@@ -45,6 +46,7 @@ function defaults(data = {}) {
     createdAt: new Date(),
     id: generateUUID(),
     licenceEntityId: generateUUID(),
+    userId: generateUUID(),
     verificationCode: generateVerificationCode(),
     verificationMethod: 'post',
     verifiedAt: null

@@ -6,7 +6,7 @@
  */
 
 import JoiBase from 'joi'
-import JoiDate from '@joi/date'
+import { JoiDate } from '@joi/date'
 
 const Joi = JoiBase.extend(JoiDate)
 
