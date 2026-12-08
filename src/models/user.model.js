@@ -17,6 +17,7 @@ import ReturnVersionModel from './return-version.model.js'
 import RoleModel from './role.model.js'
 import UserGroupModel from './user-group.model.js'
 import UserRoleModel from './user-role.model.js'
+import UserVerificationModel from './user-verification.model.js'
 import { db } from '../../db/db.js'
 import { userPermissions } from '../lib/static-lookups.lib.js'
 
@@ -126,6 +127,14 @@ export default class UserModel extends BaseModel {
           to: 'userRoles.userId'
         },
         modelClass: UserRoleModel,
+        relation: Model.HasManyRelation
+      },
+      userVerifications: {
+        join: {
+          from: 'users.id',
+          to: 'userVerifications.userId'
+        },
+        modelClass: UserVerificationModel,
         relation: Model.HasManyRelation
       }
     }

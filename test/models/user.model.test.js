@@ -26,6 +26,8 @@ import UserGroupModel from '../../src/models/user-group.model.js'
 import UserHelper from '../support/helpers/user.helper.js'
 import UserRoleHelper from '../support/helpers/user-role.helper.js'
 import UserRoleModel from '../../src/models/user-role.model.js'
+import UserVerificationHelper from '../support/helpers/user-verification.helper.js'
+import UserVerificationModel from '../../src/models/user-verification.model.js'
 import { generateUUID } from '../support/generators.js'
 import { userPermissions } from '../../src/lib/static-lookups.lib.js'
 
@@ -51,6 +53,7 @@ describe('User model', () => {
   let testUser
   let testUserRole
   let testUserGroup
+  let testUserVerifications
 
   beforeAll(async () => {
     testRecord = UserHelper.select(USER_DIGITISE_EDITOR_INDEX)
@@ -63,6 +66,7 @@ describe('User model', () => {
     testChargeVersionNotes = []
     testCreatedCompanyContacts = []
     testUpdatedCompanyContacts = []
+    testUserVerifications = []
     for (let i = 0; i < 2; i++) {
       const chargeVersionNote = await ChargeVersionNoteHelper.add({ note: `Test note ${i}`, userId: testRecord.userId })
 
@@ -81,6 +85,10 @@ describe('User model', () => {
       })
 
       testUpdatedCompanyContacts.push(updatedCompanyContact)
+
+      const userVerification = await UserVerificationHelper.add({ userId: testRecord.id })
+
+      testUserVerifications.push(userVerification)
     }
   })
 
@@ -113,6 +121,10 @@ describe('User model', () => {
 
     for (const testUpdatedCompanyContact of testUpdatedCompanyContacts) {
       await testUpdatedCompanyContact.$query().delete()
+    }
+
+    for (const testUserVerification of testUserVerifications) {
+      await testUserVerification.$query().delete()
     }
   })
 
@@ -427,6 +439,30 @@ describe('User model', () => {
         expect(result.userRoles).toHaveLength(1)
         expect(result.userRoles[0]).toBeInstanceOf(UserRoleModel)
         expect(result.userRoles[0]).toMatchObject(testUserRole)
+      })
+    })
+
+    describe('when linking to user verifications', () => {
+      it('can successfully run a related query', async () => {
+        const query = await UserModel.query().innerJoinRelated('userVerifications')
+
+        expect(query).toBeDefined()
+      })
+
+      it('can eager load the user verifications', async () => {
+        const result = await UserModel.query()
+          .where('userId', testRecord.userId)
+          .limit(1)
+          .first()
+          .withGraphFetched('userVerifications')
+
+        expect(result).toBeInstanceOf(UserModel)
+        expect(result.userId).toEqual(testRecord.userId)
+
+        expect(result.userVerifications).toBeInstanceOf(Array)
+        expect(result.userVerifications[0]).toBeInstanceOf(UserVerificationModel)
+        expect(result.userVerifications).toContainEqual(testUserVerifications[0])
+        expect(result.userVerifications).toContainEqual(testUserVerifications[1])
       })
     })
   })
