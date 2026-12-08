@@ -6,6 +6,8 @@ import LicenceDocumentHeaderHelper from '../support/helpers/licence-document-hea
 import LicenceDocumentHeaderModel from '../../src/models/licence-document-header.model.js'
 import LicenceEntityHelper from '../support/helpers/licence-entity.helper.js'
 import LicenceEntityModel from '../../src/models/licence-entity.model.js'
+import UserHelper from '../support/helpers/user.helper.js'
+import UserModel from '../../src/models/user.model.js'
 import UserVerificationDocumentHelper from '../support/helpers/user-verification-document.helper.js'
 import UserVerificationHelper from '../support/helpers/user-verification.helper.js'
 
@@ -18,8 +20,10 @@ describe('User Verification model', () => {
   let testCompanyEntity
   let testLicenceEntity
   let testRecord
+  let testUser
 
   beforeAll(async () => {
+    testUser = UserHelper.select()
     testCompanyEntity = await LicenceEntityHelper.add({ type: 'company' })
     testLicenceEntity = await LicenceEntityHelper.add()
     testLicenceDocumentHeaders = []
@@ -31,7 +35,8 @@ describe('User Verification model', () => {
 
     testRecord = await UserVerificationHelper.add({
       companyEntityId: testCompanyEntity.id,
-      licenceEntityId: testLicenceEntity.id
+      licenceEntityId: testLicenceEntity.id,
+      userId: testUser.id
     })
 
     testUserVerificationDocuments = []
@@ -122,6 +127,24 @@ describe('User Verification model', () => {
         expect(result.licenceDocumentHeaders[0]).toBeInstanceOf(LicenceDocumentHeaderModel)
         expect(result.licenceDocumentHeaders).toContainEqual(testLicenceDocumentHeaders[0])
         expect(result.licenceDocumentHeaders).toContainEqual(testLicenceDocumentHeaders[1])
+      })
+    })
+
+    describe('when linking to user', () => {
+      it('can successfully run a related query', async () => {
+        const query = await UserVerificationModel.query().innerJoinRelated('user')
+
+        expect(query).toBeDefined()
+      })
+
+      it('can eager load the user', async () => {
+        const result = await UserVerificationModel.query().findById(testRecord.id).withGraphFetched('user')
+
+        expect(result).toBeInstanceOf(UserVerificationModel)
+        expect(result.id).toEqual(testRecord.id)
+
+        expect(result.user).toBeInstanceOf(UserModel)
+        expect(result.user).toMatchObject({ ...testUser, password: expect.any(String) })
       })
     })
   })
