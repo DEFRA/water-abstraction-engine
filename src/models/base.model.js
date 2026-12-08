@@ -23,4 +23,9 @@ Model.knex(db)
  * one time call to `Model.knex()` even if the `BaseModel` itself does not currently do anything. Having all our models
  * extend from this base class does mean should the need arise we are all set up to implement that shared config.
  */
-export default class BaseModel extends Model {}
+export default class BaseModel extends Model {
+  // Objection v4 no longer re-parses JSON strings returned from jsonb columns. 'mixed' restores the v3 behaviour so
+  // values that were stringified before being inserted (and so stored as a JSON string) are still returned parsed.
+  // https://ditojs.github.io/objection/release-notes/migration.html#json-in-postgresql-text-columns-is-no-longer-parsed
+  static jsonColumnFormat = 'mixed'
+}
