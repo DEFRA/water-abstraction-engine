@@ -3,7 +3,9 @@
  * @module LegacyDbSnakeCaseMappersLib
  */
 
-import { camelCase, knexIdentifierMappers, snakeCase } from 'objection/lib/utils/identifierMapping.js'
+import { knexSnakeCaseMappers } from 'objection'
+
+const LEGACY_SCHEMA_NAME = 'crm_v2'
 
 /**
  * Return an object containing Knex postProcessResponse() and wrapIdentifier() hooks used in Db query and result parsing
@@ -27,37 +29,43 @@ import { camelCase, knexIdentifierMappers, snakeCase } from 'objection/lib/utils
  * It simply looks for the value 'crm_v2' and when seen, returns it as is without any formatting. For everything else,
  * it passes control to the out-of-the-box solution.
  *
+ * > Objection v4 no longer allows deep imports of its internal helpers (`camelCase()`, `snakeCase()`, etc), so we wrap
+ * > the hooks returned by its public `knexSnakeCaseMappers()` instead.
+ *
  * @param {object} opt - Object containing options used by
  * {@link https://vincit.github.io/objection.js/api/objection/#knexsnakecasemappers|knexsnakecasemappers()}
  *
  * @returns object containing Knex postProcessResponse() and wrapIdentifier() hooks
  */
 export function legacyDbSnakeCaseMappers(opt = {}) {
-  return knexIdentifierMappers({
-    format: (str) => {
-      return _legacySnakeCase(str, opt)
+  const mappers = knexSnakeCaseMappers(opt)
+
+  return {
+    postProcessResponse: (result) => {
+      if (Array.isArray(result)) {
+        return result.map((row) => {
+          return _legacyParseRow(row, mappers)
+        })
+      }
+
+      return _legacyParseRow(result, mappers)
     },
-    parse: (str) => {
-      return _legacyCamelCase(str, opt)
+    wrapIdentifier: (identifier, origWrap) => {
+      if (identifier === LEGACY_SCHEMA_NAME) {
+        return origWrap(identifier)
+      }
+
+      return mappers.wrapIdentifier(identifier, origWrap)
     }
-  })
+  }
 }
 
-function _legacyCamelCase(str, { upperCase = false } = {}) {
-  if (str === 'crm_v2') {
-    return str
+function _legacyParseRow(row, mappers) {
+  if (!row || typeof row !== 'object' || !Object.hasOwn(row, LEGACY_SCHEMA_NAME)) {
+    return mappers.postProcessResponse(row)
   }
 
-  return camelCase(str, { upperCase })
-}
+  const { [LEGACY_SCHEMA_NAME]: legacyValue, ...rest } = row
 
-function _legacySnakeCase(
-  str,
-  { upperCase = false, underscoreBeforeDigits = false, underscoreBetweenUppercaseLetters = false } = {}
-) {
-  if (str === 'crm_v2') {
-    return str
-  }
-
-  return snakeCase(str, { underscoreBeforeDigits, underscoreBetweenUppercaseLetters, upperCase })
+  return { ...mappers.postProcessResponse(rest), [LEGACY_SCHEMA_NAME]: legacyValue }
 }

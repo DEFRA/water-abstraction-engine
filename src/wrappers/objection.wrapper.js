@@ -4,6 +4,6 @@
  * @module ObjectionWrapper
  */
 
-import Objection from 'objection'
+import * as Objection from 'objection'
 
 export default Objection
