@@ -6,7 +6,7 @@ import Nock from 'nock'
 
 // Test helpers
 import http2 from 'node:http2'
-import { setTimeout } from 'node:timers/promises'
+import { pause } from '../../src/lib/general.lib.js'
 import serverConfig from '../../src/config/server.config.js'
 
 // Things we need to stub
@@ -1176,7 +1176,7 @@ function _connectionResetError() {
 // Since Nock v15, `.delay()` only delays the response body, so headers arrive immediately and Got reports a read error
 // rather than a timeout. Delaying inside the reply callback holds back the whole response, simulating a slow server.
 async function _delayedReply() {
-  await setTimeout(100)
+  await pause(100)
 
   return [200, { data: 'hello world' }]
 }
