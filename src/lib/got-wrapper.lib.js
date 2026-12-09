@@ -41,14 +41,18 @@ async function requestLike(options, callback, got, defaults) {
   const url = options.url || options.uri
 
   const gotOptions = {
-    agent: {
-      http: new HttpProxyAgent({ proxy: defaults.proxy }),
-      https: new HttpsProxyAgent({ proxy: defaults.proxy })
-    },
     body: options.body || defaults.body,
     headers: { ...defaults.headers, ...options.headers },
     method: options.method || defaults.method || 'GET',
     responseType: 'text'
+  }
+
+  // The proxy agents throw if created without a proxy, so only use them when one has been provided
+  if (defaults.proxy) {
+    gotOptions.agent = {
+      http: new HttpProxyAgent({ proxy: defaults.proxy }),
+      https: new HttpsProxyAgent({ proxy: defaults.proxy })
+    }
   }
 
   try {

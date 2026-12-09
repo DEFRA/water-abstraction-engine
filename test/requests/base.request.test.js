@@ -6,6 +6,7 @@ import Nock from 'nock'
 
 // Test helpers
 import http2 from 'node:http2'
+import { setTimeout } from 'node:timers/promises'
 import serverConfig from '../../src/config/server.config.js'
 
 // Things we need to stub
@@ -218,8 +219,7 @@ describe('Base Request', () => {
               .delete(() => {
                 return true
               })
-              .delay(100)
-              .reply(200, { data: 'hello world' })
+              .reply(_delayedReply)
               .persist()
           })
 
@@ -267,8 +267,7 @@ describe('Base Request', () => {
               .delete(() => {
                 return true
               })
-              .delay(100)
-              .reply(200, { data: 'hello world' })
+              .reply(_delayedReply)
               .delete(() => {
                 return true
               })
@@ -498,8 +497,7 @@ describe('Base Request', () => {
               .get(() => {
                 return true
               })
-              .delay(100)
-              .reply(200, { data: 'hello world' })
+              .reply(_delayedReply)
               .persist()
           })
 
@@ -547,8 +545,7 @@ describe('Base Request', () => {
               .get(() => {
                 return true
               })
-              .delay(100)
-              .reply(200, { data: 'hello world' })
+              .reply(_delayedReply)
               .get(() => {
                 return true
               })
@@ -778,8 +775,7 @@ describe('Base Request', () => {
               .patch(() => {
                 return true
               })
-              .delay(100)
-              .reply(200, { data: 'hello world' })
+              .reply(_delayedReply)
               .persist()
           })
 
@@ -827,8 +823,7 @@ describe('Base Request', () => {
               .patch(() => {
                 return true
               })
-              .delay(100)
-              .reply(200, { data: 'hello world' })
+              .reply(_delayedReply)
               .patch(() => {
                 return true
               })
@@ -1058,8 +1053,7 @@ describe('Base Request', () => {
               .post(() => {
                 return true
               })
-              .delay(100)
-              .reply(200, { data: 'hello world' })
+              .reply(_delayedReply)
               .persist()
           })
 
@@ -1107,8 +1101,7 @@ describe('Base Request', () => {
               .post(() => {
                 return true
               })
-              .delay(100)
-              .reply(200, { data: 'hello world' })
+              .reply(_delayedReply)
               .post(() => {
                 return true
               })
@@ -1178,4 +1171,12 @@ describe('Base Request', () => {
 
 function _connectionResetError() {
   return Object.assign(new Error('Connection reset by peer'), { code: 'ECONNRESET' })
+}
+
+// Since Nock v15, `.delay()` only delays the response body, so headers arrive immediately and Got reports a read error
+// rather than a timeout. Delaying inside the reply callback holds back the whole response, simulating a slow server.
+async function _delayedReply() {
+  await setTimeout(100)
+
+  return [200, { data: 'hello world' }]
 }
