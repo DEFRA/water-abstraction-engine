@@ -5,7 +5,6 @@
  */
 
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended'
-import globals from 'globals'
 import importPlugin from 'eslint-plugin-import-x'
 import jsdocPlugin from 'eslint-plugin-jsdoc'
 import neostandard from 'neostandard'
@@ -34,15 +33,14 @@ export default [
   //
   // We add it first, so if anything we do conflicts with the StandardJS rules, our customisations take precedence.
   // https://github.com/neostandard/neostandard
-  ...neostandard({ noStyle: true }),
+  //
+  // `env: ['node']` is needed so ESlint knows it is checking Node code. For example, without it all uses of
+  // `console.log()` and `process.env()` would be flagged by the 'no-undef' rule. neostandard resolves these from its own
+  // copy of the `globals` package, so we don't need to depend on it directly
+  ...neostandard({ env: ['node'], noStyle: true }),
   {
     languageOptions: {
       ecmaVersion: 'latest',
-      // Needed so ESlint knows it is checking Node code. For example, without it all uses of `console.log()` and
-      // `process.env()` would be flagged by the 'no-undef' rule
-      globals: {
-        ...globals.node
-      },
       sourceType: 'module'
     },
     plugins: {
