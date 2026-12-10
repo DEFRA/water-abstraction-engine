@@ -58,6 +58,27 @@ describe('Got Wrapper Lib', () => {
     })
   })
 
+  describe('when a proxy is provided', () => {
+    let proxyScope
+
+    beforeEach(async () => {
+      // The proxy agents open a tunnel by sending a CONNECT request to the proxy, which Nock sees as a GET to
+      // `/{host}:{port}`. Nock cannot carry the real request through a tunnel, so the proxy refuses it instead and we
+      // confirm the request was routed via the proxy.
+      proxyScope = Nock('http://proxy.example.com:8080').get('/example.com:80').reply(407)
+
+      request = await gotWrapper({ proxy: 'http://proxy.example.com:8080' })
+    })
+
+    it('sends the request via the proxy', async () => {
+      const result = await wrapRequest(request, 'http://example.com/get')
+
+      expect(proxyScope.isDone()).toBe(true)
+      expect(result.err.message).toEqual('Bad response: 407')
+      expect(result.res).toBeNull()
+    })
+  })
+
   describe('when an error occurs', () => {
     beforeEach(() => {
       Nock('http://example.com').get('/fail').reply(500)
