@@ -33,40 +33,43 @@ export default {
       // Directory where lcov coverage reports are written
       reportsDirectory: 'coverage'
     },
-    // Base directory to scan for test files. Specified to speed up test discovery
+    // Base directory to scan for test files. Specified to speed up test discovery. Project `include` globs are relative
+    // to this
     dir: 'test',
-    // Module(s) to run once before all test suites. We use it to clean and seed the database
+    // Run tests in a plain Node.js environment with no browser globals
+    environment: 'node',
+    // Vitest globals (describe, it, expect, etc.) must be imported explicitly in each test file
+    globals: false,
+    // Module(s) to run once before all test suites. We use it to clean and seed the database. Not inherited by projects
     globalSetup: ['test/support/vitest/global-setup.js'],
     // Module(s) to run once after all test suites. We use it to ensure the database connection is closed
     globalTeardown: ['test/support/vitest/global-teardown.js'],
-    // Each entry is a separate Vitest project, allowing different runner settings per group of tests
+    // Maximum time in milliseconds allowed for a before/after hook to complete
+    hookTimeout: 10000,
+    // Share a single worker context across test files rather than isolating each file in its own module scope
+    isolate: false,
+    // Each entry is a separate Vitest project, allowing different runner settings per group of tests. Since Vitest 5
+    // inline projects inherit the options set here (arrays such as `setupFiles` are concatenated, not overridden), so
+    // only project-specific options should be set in them
     projects: [
       {
         // Tests with either no database interaction or the interaction is safe — can be run in parallel.
         // Move a folder here once all tests in it are free of state pollution in the DB
         test: {
-          // Run tests in a plain Node.js environment with no browser globals
-          environment: 'node',
-          // Vitest globals (describe, it, expect, etc.) must be imported explicitly in each test file
-          globals: false,
-          // Maximum time in milliseconds allowed for a before/after hook to complete
-          hookTimeout: 10000,
-          // Glob patterns that select which test files belong to this project
+          // Glob patterns (relative to `dir`) that select which test files belong to this project
           include: [
-            'test/controllers/**/*.test.js',
-            'test/errors/**/*.test.js',
-            'test/eslint-rules/**/*.test.js',
-            'test/lib/**/*.test.js',
-            'test/models/**/*.test.js',
-            'test/plugins/**/*.test.js',
-            'test/presenters/**/*.test.js',
-            'test/requests/**/*.test.js',
-            'test/services/**/*.test.js',
-            'test/validators/**/*.test.js',
-            'test/views/**/*.test.js'
+            'controllers/**/*.test.js',
+            'errors/**/*.test.js',
+            'eslint-rules/**/*.test.js',
+            'lib/**/*.test.js',
+            'models/**/*.test.js',
+            'plugins/**/*.test.js',
+            'presenters/**/*.test.js',
+            'requests/**/*.test.js',
+            'services/**/*.test.js',
+            'validators/**/*.test.js',
+            'views/**/*.test.js'
           ],
-          // Share a single worker context across test files rather than isolating each file in its own module scope
-          isolate: false,
           // In CI use 2 workers (GitHub actions have 2 cores) to avoid resource contention; locally use 50%
           maxWorkers: ci ? 2 : '50%',
           // Human-readable label for this project shown in the Vitest output
@@ -75,18 +78,8 @@ export default {
           pool: ci ? 'forks' : 'threads',
           sequence: {
             // Run this project before the 'series' project (lower number runs first)
-            groupOrder: 0,
-            shuffle: {
-              // Randomise the order test files are run to surface hidden ordering dependencies
-              files: true
-            }
-          },
-          // Module(s) to run once per test file before importing it. Used to add polyfills and test-level setup
-          setupFiles: ['test/support/vitest/file-setup.js'],
-          // Maximum time in milliseconds a single test is allowed to run before it is marked as timed out
-          testTimeout: 10000,
-          // Disable watch mode so the suite always runs to completion and exits
-          watch: false
+            groupOrder: 0
+          }
         }
       },
       {
@@ -94,16 +87,8 @@ export default {
         // asserts a result is `equalTo()` yet the it may contain data from other tests.
         // Migrate a folder to the 'unit' project above once every test in it is free of direct DB interaction.
         test: {
-          // Run tests in a plain Node.js environment with no browser globals
-          environment: 'node',
-          // Vitest globals (describe, it, expect, etc.) must be imported explicitly in each test file
-          globals: false,
-          // Maximum time in milliseconds allowed for a before/after hook to complete
-          hookTimeout: 10000,
-          // Glob patterns that select which test files belong to this project
-          include: ['test/dal/**/*.test.js'],
-          // Share a single worker context across test files rather than isolating each file in its own module scope
-          isolate: false,
+          // Glob patterns (relative to `dir`) that select which test files belong to this project
+          include: ['dal/**/*.test.js'],
           // Force a single worker so tests run one at a time and cannot interfere with each other via the database
           maxWorkers: 1,
           // Human-readable label for this project shown in the Vitest output
@@ -112,20 +97,22 @@ export default {
           pool: 'forks',
           sequence: {
             // Run this project after the 'parallel' project (higher number runs later)
-            groupOrder: 1,
-            shuffle: {
-              // Randomise the order test files are run to surface hidden ordering dependencies
-              files: true
-            }
-          },
-          // Module(s) to run once per test file before importing it. Used to add polyfills and test-level setup
-          setupFiles: ['test/support/vitest/file-setup.js'],
-          // Maximum time in milliseconds a single test is allowed to run before it is marked as timed out
-          testTimeout: 10000,
-          // Disable watch mode so the suite always runs to completion and exits
-          watch: false
+            groupOrder: 1
+          }
         }
       }
-    ]
+    ],
+    sequence: {
+      shuffle: {
+        // Randomise the order test files are run to surface hidden ordering dependencies
+        files: true
+      }
+    },
+    // Module(s) to run once per test file before importing it. Used to add polyfills and test-level setup
+    setupFiles: ['test/support/vitest/file-setup.js'],
+    // Maximum time in milliseconds a single test is allowed to run before it is marked as timed out
+    testTimeout: 10000,
+    // Disable watch mode so the suite always runs to completion and exits
+    watch: false
   }
 }
