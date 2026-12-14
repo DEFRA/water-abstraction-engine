@@ -150,7 +150,7 @@ export default function ViewsPlugin(config) {
         scope: request.auth.credentials?.scope,
         user: request.auth.credentials?.user
       },
-      cspNonce: request.plugins.blankie?.nonces?.script,
+      cspNonce: request.plugins.csp.nonce,
       // The navigation links, if any, to display in the top-level GOV.UK header
       navigationLinks: request.auth.isAuthenticated ? navigationLinks : [],
       referrer: request.info.referrer
