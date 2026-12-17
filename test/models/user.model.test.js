@@ -24,6 +24,8 @@ import RoleModel from '../../src/models/role.model.js'
 import UserGroupHelper from '../support/helpers/user-group.helper.js'
 import UserGroupModel from '../../src/models/user-group.model.js'
 import UserHelper from '../support/helpers/user.helper.js'
+import UserReauthenticationHelper from '../support/helpers/user-reauthentication.helper.js'
+import UserReauthenticationModel from '../../src/models/user-reauthentication.model.js'
 import UserRoleHelper from '../support/helpers/user-role.helper.js'
 import UserRoleModel from '../../src/models/user-role.model.js'
 import UserVerificationHelper from '../support/helpers/user-verification.helper.js'
@@ -53,6 +55,7 @@ describe('User model', () => {
   let testUser
   let testUserRole
   let testUserGroup
+  let testUserReauthentications
   let testUserVerifications
 
   beforeAll(async () => {
@@ -66,6 +69,7 @@ describe('User model', () => {
     testChargeVersionNotes = []
     testCreatedCompanyContacts = []
     testUpdatedCompanyContacts = []
+    testUserReauthentications = []
     testUserVerifications = []
     for (let i = 0; i < 2; i++) {
       const chargeVersionNote = await ChargeVersionNoteHelper.add({ note: `Test note ${i}`, userId: testRecord.userId })
@@ -89,6 +93,13 @@ describe('User model', () => {
       const userVerification = await UserVerificationHelper.add({ userId: testRecord.id })
 
       testUserVerifications.push(userVerification)
+
+      const userReauthentication = await UserReauthenticationHelper.add({
+        referenceDate: new Date(`2026-01-0${i + 1}`),
+        userId: testRecord.userId
+      })
+
+      testUserReauthentications.push(userReauthentication)
     }
   })
 
@@ -123,6 +134,9 @@ describe('User model', () => {
       await testUpdatedCompanyContact.$query().delete()
     }
 
+    for (const testUserReauthentication of testUserReauthentications) {
+      await testUserReauthentication.$query().delete()
+    }
     for (const testUserVerification of testUserVerifications) {
       await testUserVerification.$query().delete()
     }
@@ -439,6 +453,28 @@ describe('User model', () => {
         expect(result.userRoles).toHaveLength(1)
         expect(result.userRoles[0]).toBeInstanceOf(UserRoleModel)
         expect(result.userRoles[0]).toMatchObject(testUserRole)
+      })
+    })
+
+    describe('when linking to user reauthentications', () => {
+      it('can successfully run a related query', async () => {
+        const query = await UserModel.query().innerJoinRelated('userReauthentications')
+
+        expect(query).toBeDefined()
+      })
+
+      it('can eager load the user reauthentications', async () => {
+        const result = await UserModel.query()
+          .findOne({ userId: testRecord.userId })
+          .withGraphFetched('userReauthentications')
+
+        expect(result).toBeInstanceOf(UserModel)
+        expect(result.userId).toEqual(testRecord.userId)
+
+        expect(result.userReauthentications).toBeInstanceOf(Array)
+        expect(result.userReauthentications[0]).toBeInstanceOf(UserReauthenticationModel)
+        expect(result.userReauthentications).toContainEqual(testUserReauthentications[0])
+        expect(result.userReauthentications).toContainEqual(testUserReauthentications[1])
       })
     })
 
