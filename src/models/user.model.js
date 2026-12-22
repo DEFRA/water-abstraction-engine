@@ -16,6 +16,7 @@ import LicenceUnregistrationModel from './licence-unregistration.model.js'
 import ReturnVersionModel from './return-version.model.js'
 import RoleModel from './role.model.js'
 import UserGroupModel from './user-group.model.js'
+import UserReauthenticationModel from './user-reauthentication.model.js'
 import UserRoleModel from './user-role.model.js'
 import UserVerificationModel from './user-verification.model.js'
 import { db } from '../../db/db.js'
@@ -119,6 +120,14 @@ export default class UserModel extends BaseModel {
           to: 'userGroups.userId'
         },
         modelClass: UserGroupModel,
+        relation: Model.HasManyRelation
+      },
+      userReauthentications: {
+        join: {
+          from: 'users.userId',
+          to: 'userReauthentications.userId'
+        },
+        modelClass: UserReauthenticationModel,
         relation: Model.HasManyRelation
       },
       userRoles: {
