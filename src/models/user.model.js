@@ -15,6 +15,7 @@ import LicenceMonitoringStationModel from './licence-monitoring-station.model.js
 import LicenceUnregistrationModel from './licence-unregistration.model.js'
 import ReturnVersionModel from './return-version.model.js'
 import RoleModel from './role.model.js'
+import UserEmailChangeModel from './user-email-change.model.js'
 import UserGroupModel from './user-group.model.js'
 import UserReauthenticationModel from './user-reauthentication.model.js'
 import UserRoleModel from './user-role.model.js'
@@ -112,6 +113,14 @@ export default class UserModel extends BaseModel {
           to: 'companyContacts.updatedBy'
         },
         modelClass: CompanyContactModel,
+        relation: Model.HasManyRelation
+      },
+      userEmailChanges: {
+        join: {
+          from: 'users.userId',
+          to: 'userEmailChanges.userId'
+        },
+        modelClass: UserEmailChangeModel,
         relation: Model.HasManyRelation
       },
       userGroups: {
