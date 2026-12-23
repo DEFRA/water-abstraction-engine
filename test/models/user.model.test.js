@@ -21,6 +21,8 @@ import ReturnVersionHelper from '../support/helpers/return-version.helper.js'
 import ReturnVersionModel from '../../src/models/return-version.model.js'
 import RoleHelper from '../support/helpers/role.helper.js'
 import RoleModel from '../../src/models/role.model.js'
+import UserEmailChangeHelper from '../support/helpers/user-email-change.helper.js'
+import UserEmailChangeModel from '../../src/models/user-email-change.model.js'
 import UserGroupHelper from '../support/helpers/user-group.helper.js'
 import UserGroupModel from '../../src/models/user-group.model.js'
 import UserHelper from '../support/helpers/user.helper.js'
@@ -53,6 +55,7 @@ describe('User model', () => {
   let testRole
   let testUpdatedCompanyContacts
   let testUser
+  let testUserEmailChanges
   let testUserRole
   let testUserGroup
   let testUserReauthentications
@@ -69,6 +72,7 @@ describe('User model', () => {
     testChargeVersionNotes = []
     testCreatedCompanyContacts = []
     testUpdatedCompanyContacts = []
+    testUserEmailChanges = []
     testUserReauthentications = []
     testUserVerifications = []
     for (let i = 0; i < 2; i++) {
@@ -93,6 +97,13 @@ describe('User model', () => {
       const userVerification = await UserVerificationHelper.add({ userId: testRecord.id })
 
       testUserVerifications.push(userVerification)
+
+      const userEmailChange = await UserEmailChangeHelper.add({
+        referenceDate: new Date(`2026-01-0${i + 1}`),
+        userId: testRecord.userId
+      })
+
+      testUserEmailChanges.push(userEmailChange)
 
       const userReauthentication = await UserReauthenticationHelper.add({
         referenceDate: new Date(`2026-01-0${i + 1}`),
@@ -134,6 +145,9 @@ describe('User model', () => {
       await testUpdatedCompanyContact.$query().delete()
     }
 
+    for (const testUserEmailChange of testUserEmailChanges) {
+      await testUserEmailChange.$query().delete()
+    }
     for (const testUserReauthentication of testUserReauthentications) {
       await testUserReauthentication.$query().delete()
     }
@@ -405,6 +419,28 @@ describe('User model', () => {
         expect(result.updatedCompanyContacts[0]).toBeInstanceOf(CompanyContactModel)
         expect(result.updatedCompanyContacts).toContainEqual(testUpdatedCompanyContacts[0])
         expect(result.updatedCompanyContacts).toContainEqual(testUpdatedCompanyContacts[1])
+      })
+    })
+
+    describe('when linking to user email changes', () => {
+      it('can successfully run a related query', async () => {
+        const query = await UserModel.query().innerJoinRelated('userEmailChanges')
+
+        expect(query).toBeDefined()
+      })
+
+      it('can eager load the user email changes', async () => {
+        const result = await UserModel.query()
+          .findOne({ userId: testRecord.userId })
+          .withGraphFetched('userEmailChanges')
+
+        expect(result).toBeInstanceOf(UserModel)
+        expect(result.userId).toEqual(testRecord.userId)
+
+        expect(result.userEmailChanges).toBeInstanceOf(Array)
+        expect(result.userEmailChanges[0]).toBeInstanceOf(UserEmailChangeModel)
+        expect(result.userEmailChanges).toContainEqual(testUserEmailChanges[0])
+        expect(result.userEmailChanges).toContainEqual(testUserEmailChanges[1])
       })
     })
 
