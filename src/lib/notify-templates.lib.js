@@ -153,6 +153,8 @@ export const NOTIFY_TEMPLATES = Object.freeze({
     statusAlert: 'c34d1b16-694b-4364-8e7e-83e9dbd34a62'
   },
   users: {
+    changeEmailInUseEmail: 'adb02416-e9d3-4e05-a9cc-b24e25675672',
+    changeEmailVerificationEmail: '1fd2e8f2-8cb9-4ed1-8fa6-691918c15430',
     existingUserVerificationEmail: 'd9654596-a533-47e9-aa27-2cf869c6aa13',
     newUserVerificationEmail: '3d25b496-abbd-49bb-b943-016019082988',
     passwordLockedEmail: '985907b6-8930-4985-9d27-17369b07e22a',
