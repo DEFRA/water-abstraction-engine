@@ -7,7 +7,6 @@
 import Cookie from '@hapi/cookie'
 import Hapi from '@hapi/hapi'
 import Inert from '@hapi/inert'
-import Scooter from '@hapi/scooter'
 
 import AirbrakePlugin from './plugins/airbrake.plugin.js'
 import AuthPlugin from './plugins/auth.plugin.js'
@@ -56,7 +55,6 @@ async function _registerPlugins(server, viewsConfig, authService) {
   await server.register(StopPlugin)
   await server.register(Inert)
   await server.register(Cookie)
-  await server.register(Scooter)
   await server.register(GlobalHapiServerMethodsPlugin)
   await server.register(YarPlugin)
   await server.register(BearerPlugin)
