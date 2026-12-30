@@ -11,6 +11,7 @@ import BillingAccountModel from './billing-account.model.js'
 import CompanyAddressModel from './company-address.model.js'
 import CompanyContactModel from './company-contact.model.js'
 import LicenceDocumentRoleModel from './licence-document-role.model.js'
+import LicenceEntityModel from './licence-entity.model.js'
 import LicenceVersionModel from './licence-version.model.js'
 import RegionModel from './region.model.js'
 
@@ -91,6 +92,14 @@ export default class CompanyModel extends BaseModel {
           to: 'licenceDocumentRoles.companyId'
         },
         modelClass: LicenceDocumentRoleModel,
+        relation: Model.HasManyRelation
+      },
+      licenceEntities: {
+        join: {
+          from: 'companies.id',
+          to: 'licenceEntities.companyId'
+        },
+        modelClass: LicenceEntityModel,
         relation: Model.HasManyRelation
       },
       licenceVersions: {

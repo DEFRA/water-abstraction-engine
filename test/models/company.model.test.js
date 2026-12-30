@@ -13,6 +13,8 @@ import CompanyContactModel from '../../src/models/company-contact.model.js'
 import CompanyHelper from '../support/helpers/company.helper.js'
 import LicenceDocumentRoleHelper from '../support/helpers/licence-document-role.helper.js'
 import LicenceDocumentRoleModel from '../../src/models/licence-document-role.model.js'
+import LicenceEntityHelper from '../support/helpers/licence-entity.helper.js'
+import LicenceEntityModel from '../../src/models/licence-entity.model.js'
 import LicenceVersionHelper from '../support/helpers/licence-version.helper.js'
 import LicenceVersionModel from '../../src/models/licence-version.model.js'
 import RegionHelper from '../support/helpers/region.helper.js'
@@ -28,6 +30,7 @@ describe('Company model', () => {
   let companyContacts
   let licenceDocumentRoles
   let licenceVersions
+  let licenceEntities
   let region
   let testRecord
 
@@ -43,6 +46,7 @@ describe('Company model', () => {
     companyContacts = []
     licenceDocumentRoles = []
     licenceVersions = []
+    licenceEntities = []
 
     for (let i = 0; i < 2; i++) {
       // Link billing account addresses
@@ -78,6 +82,11 @@ describe('Company model', () => {
       const licenceVersion = await LicenceVersionHelper.add({ companyId: testRecord.id })
 
       licenceVersions.push(licenceVersion)
+
+      // Link licence entities
+      const licenceEntity = await LicenceEntityHelper.add({ companyId: testRecord.id })
+
+      licenceEntities.push(licenceEntity)
     }
   })
 
@@ -104,6 +113,10 @@ describe('Company model', () => {
 
     for (const billingAccountAddress of billingAccountAddresses) {
       await billingAccountAddress.$query().delete()
+    }
+
+    for (const licenceEntity of licenceEntities) {
+      await licenceEntity.$query().delete()
     }
 
     await testRecord.$query().delete()
@@ -216,6 +229,26 @@ describe('Company model', () => {
         expect(result.licenceDocumentRoles[0]).toBeInstanceOf(LicenceDocumentRoleModel)
         expect(result.licenceDocumentRoles).toContainEqual(licenceDocumentRoles[0])
         expect(result.licenceDocumentRoles).toContainEqual(licenceDocumentRoles[1])
+      })
+    })
+
+    describe('when linking to licence entities', () => {
+      it('can successfully run a related query', async () => {
+        const query = await CompanyModel.query().innerJoinRelated('licenceEntities')
+
+        expect(query).toBeDefined()
+      })
+
+      it('can eager load the licence entities', async () => {
+        const result = await CompanyModel.query().findById(testRecord.id).withGraphFetched('licenceEntities')
+
+        expect(result).toBeInstanceOf(CompanyModel)
+        expect(result.id).toEqual(testRecord.id)
+
+        expect(result.licenceEntities).toBeInstanceOf(Array)
+        expect(result.licenceEntities[0]).toBeInstanceOf(LicenceEntityModel)
+        expect(result.licenceEntities).toContainEqual(licenceEntities[0])
+        expect(result.licenceEntities).toContainEqual(licenceEntities[1])
       })
     })
 

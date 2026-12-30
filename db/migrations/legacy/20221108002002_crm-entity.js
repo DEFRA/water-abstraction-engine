@@ -10,6 +10,7 @@ export function up(knex) {
       table.string('entity_type').notNullable()
       table.jsonb('entity_definition')
       table.string('source')
+      table.uuid('company_id')
 
       // Legacy timestamps
       // NOTE: They are not automatically set
