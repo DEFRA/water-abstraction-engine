@@ -6,6 +6,7 @@
 import { Model } from 'objection'
 
 import BaseModel from './base.model.js'
+import CompanyModel from './company.model.js'
 import LicenceDocumentHeaderModel from './licence-document-header.model.js'
 import LicenceEntityRoleModel from './licence-entity-role.model.js'
 import UserModel from './user.model.js'
@@ -39,6 +40,14 @@ export default class LicenceEntityModel extends BaseModel {
 
   static get relationMappings() {
     return {
+      company: {
+        join: {
+          from: 'licenceEntities.companyId',
+          to: 'companies.id'
+        },
+        modelClass: CompanyModel,
+        relation: Model.BelongsToOneRelation
+      },
       licenceDocumentHeaders: {
         join: {
           from: 'licenceEntities.id',

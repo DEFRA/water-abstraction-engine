@@ -2,6 +2,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // Test helpers
+import CompanyHelper from '../support/helpers/company.helper.js'
+import CompanyModel from '../../src/models/company.model.js'
 import LicenceDocumentHeaderHelper from '../support/helpers/licence-document-header.helper.js'
 import LicenceDocumentHeaderModel from '../../src/models/licence-document-header.model.js'
 import LicenceEntityHelper from '../support/helpers/licence-entity.helper.js'
@@ -16,6 +18,7 @@ import UserVerificationModel from '../../src/models/user-verification.model.js'
 import LicenceEntityModel from '../../src/models/licence-entity.model.js'
 
 describe('Licence Entity model', () => {
+  let testCompany
   let testLicenceDocumentHeaders
   let testLicenceEntityRoles
   let testRecord
@@ -23,7 +26,9 @@ describe('Licence Entity model', () => {
   let testUserVerifications
 
   beforeAll(async () => {
-    testRecord = await LicenceEntityHelper.add()
+    testCompany = await CompanyHelper.add()
+
+    testRecord = await LicenceEntityHelper.add({ companyId: testCompany.id })
 
     const { id: licenceEntityId } = testRecord
 
@@ -55,14 +60,20 @@ describe('Licence Entity model', () => {
     for (const testUserVerification of testUserVerifications) {
       await testUserVerification.$query().delete()
     }
+
     await testUser.$query().delete()
+
     for (const testLicenceEntityRole of testLicenceEntityRoles) {
       await testLicenceEntityRole.$query().delete()
     }
+
     for (const testLicenceDocumentHeader of testLicenceDocumentHeaders) {
       await testLicenceDocumentHeader.$query().delete()
     }
+
     await testRecord.$query().delete()
+
+    await testCompany.$query().delete()
   })
 
   describe('Basic query', () => {
@@ -75,6 +86,24 @@ describe('Licence Entity model', () => {
   })
 
   describe('Relationships', () => {
+    describe('when linking to company', () => {
+      it('can successfully run a related query', async () => {
+        const query = await LicenceEntityModel.query().innerJoinRelated('company')
+
+        expect(query).toBeDefined()
+      })
+
+      it('can eager load the company', async () => {
+        const result = await LicenceEntityModel.query().findById(testRecord.id).withGraphFetched('company')
+
+        expect(result).toBeInstanceOf(LicenceEntityModel)
+        expect(result.id).toEqual(testRecord.id)
+
+        expect(result.company).toBeInstanceOf(CompanyModel)
+        expect(result.company).toEqual(testCompany)
+      })
+    })
+
     describe('when linking to licence document headers', () => {
       it('can successfully run a related query', async () => {
         const query = await LicenceEntityModel.query().innerJoinRelated('licenceDocumentHeaders')
