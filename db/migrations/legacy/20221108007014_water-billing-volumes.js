@@ -22,6 +22,9 @@ export function up(knex) {
       // Specify the precision and scale
       table.decimal('volume', 20, 6).defaultTo(0)
       table.timestamp('errored_on')
+
+      // Legacy timestamps
+      table.timestamp('updated_at').notNullable().defaultTo(knex.fn.now())
     }).raw(`
       CREATE UNIQUE INDEX uniq_charge_element_id_financial_year_season_err
       ON water.billing_volumes USING btree (

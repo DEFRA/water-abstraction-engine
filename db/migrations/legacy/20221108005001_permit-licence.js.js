@@ -20,6 +20,9 @@ export function up(knex) {
     table.dateTime('date_licence_version_purpose_conditions_last_copied')
     table.dateTime('date_gauging_station_links_last_copied')
 
+    // Legacy timestamps
+    table.timestamp('updated_at').notNullable().defaultTo(knex.fn.now())
+
     // Constraints
     table.unique(['licence_regime_id', 'licence_type_id', 'licence_ref'], { useConstraint: true })
   })

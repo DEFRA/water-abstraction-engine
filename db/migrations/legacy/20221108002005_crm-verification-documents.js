@@ -8,6 +8,9 @@ export function up(knex) {
 
     // Primary Key
     table.primary(['verification_id', 'document_id'])
+
+    // Legacy timestamps
+    table.timestamp('updated_at').notNullable().defaultTo(knex.fn.now())
   })
 }
 

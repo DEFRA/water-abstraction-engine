@@ -17,8 +17,8 @@ export function up(knex) {
       table.string('created_by')
 
       // Legacy timestamps
-      // NOTE: They are not automatically set
       table.timestamp('created_at').defaultTo(knex.fn.now())
+      table.timestamp('updated_at').notNullable().defaultTo(knex.fn.now())
     }).raw(`
       CREATE UNIQUE INDEX unique_role
       ON crm.entity_roles USING btree (

@@ -11,6 +11,9 @@ export function up(knex) {
       table.string('template_id').notNullable()
       table.string('notes')
       table.string('notify_key')
+
+      // Legacy timestamps
+      table.timestamp('updated_at').notNullable().defaultTo(knex.fn.now())
     })
     .then(() => {
       // Matches the rows accumulated by the original production migrations in water-abstraction-service:
