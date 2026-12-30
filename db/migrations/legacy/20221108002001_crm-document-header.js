@@ -1,46 +1,54 @@
 const tableName = 'document_header'
 
 export function up(knex) {
-  return knex.schema.withSchema('crm').createTable(tableName, (table) => {
-    // Primary Key
-    table.string('document_id').primary().defaultTo(knex.raw('gen_random_uuid()'))
+  return knex.schema
+    .withSchema('crm')
+    .createTable(tableName, (table) => {
+      // Primary Key
+      table.string('document_id').primary().defaultTo(knex.raw('gen_random_uuid()'))
 
-    // Data
-    table.string('regime_entity_id').notNullable()
-    table.string('system_id').notNullable().defaultTo('permit-repo')
-    table.string('system_internal_id').notNullable()
-    table.string('system_external_id').notNullable()
-    table.jsonb('metadata')
-    table.string('company_entity_id')
-    table.string('verification_id')
-    table.string('document_name')
-    table.date('date_deleted')
+      // Data
+      table.string('regime_entity_id').notNullable()
+      table.string('system_id').notNullable().defaultTo('permit-repo')
+      table.string('system_internal_id').notNullable()
+      table.string('system_external_id').notNullable()
+      table.jsonb('metadata')
+      table.string('company_entity_id')
+      table.string('verification_id')
+      table.string('document_name')
+      table.date('date_deleted')
 
-    // Legacy timestamps
-    table.timestamp('date_created').notNullable().defaultTo(knex.fn.now())
-    table.timestamp('date_updated').notNullable().defaultTo(knex.fn.now())
+      // Legacy timestamps
+      table.timestamp('date_created').notNullable().defaultTo(knex.fn.now())
+      table.timestamp('date_updated').notNullable().defaultTo(knex.fn.now())
 
-    // Constraints
-    table.unique(['system_id', 'system_internal_id', 'regime_entity_id'], {
-      indexName: 'external_key',
-      useConstraint: true
+      // Constraints
+      table.unique(['system_id', 'system_internal_id', 'regime_entity_id'], {
+        indexName: 'external_key',
+        useConstraint: true
+      })
+
+      table.unique([
+        'document_id',
+        'regime_entity_id',
+        'system_id',
+        'system_internal_id',
+        'system_external_id',
+        'company_entity_id',
+        'verification_id'
+      ])
+
+      table.unique(['system_external_id'], {
+        indexName: 'document_header_system_external_id_index',
+        useConstraint: true
+      })
     })
-
-    table.unique([
-      'document_id',
-      'regime_entity_id',
-      'system_id',
-      'system_internal_id',
-      'system_external_id',
-      'company_entity_id',
-      'verification_id'
-    ])
-
-    table.unique(['system_external_id'], {
-      indexName: 'document_header_system_external_id_index',
-      useConstraint: true
+    .then(() => {
+      return knex.raw(`
+        CREATE TRIGGER set_date_updated BEFORE UPDATE
+        ON crm.${tableName} FOR EACH ROW EXECUTE FUNCTION crm.set_date_updated()
+      `)
     })
-  })
 }
 
 export function down(knex) {

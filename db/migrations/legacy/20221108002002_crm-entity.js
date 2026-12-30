@@ -21,6 +21,12 @@ export function up(knex) {
       table.primary(['entity_id', 'entity_nm', 'entity_type'])
     })
     .then(() => {
+      return knex.raw(`
+        CREATE TRIGGER set_updated_at BEFORE UPDATE
+        ON crm.${tableName} FOR EACH ROW EXECUTE FUNCTION crm.set_updated_at()
+      `)
+    })
+    .then(() => {
       // Matches the row inserted by the original production migration:
       // water-abstraction-tactical-crm/migrations/sqls/20171201091402-crm-up.sql
       return knex('entity').withSchema('crm').insert({
