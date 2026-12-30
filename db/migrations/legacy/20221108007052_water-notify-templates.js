@@ -11,6 +11,15 @@ export function up(knex) {
       table.string('template_id').notNullable()
       table.string('notes')
       table.string('notify_key')
+
+      // Timestamps
+      table.timestamp('updated_at').notNullable().defaultTo(knex.fn.now())
+    })
+    .then(() => {
+      return knex.raw(`
+        CREATE TRIGGER set_updated_at BEFORE UPDATE
+        ON water.${tableName} FOR EACH ROW EXECUTE FUNCTION water.set_updated_at()
+      `)
     })
     .then(() => {
       // Matches the rows accumulated by the original production migrations in water-abstraction-service:
