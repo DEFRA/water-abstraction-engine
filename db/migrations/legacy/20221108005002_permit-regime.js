@@ -9,6 +9,15 @@ export function up(knex) {
 
       // Data
       table.string('regime_nm')
+
+      // Legacy timestamps
+      table.timestamp('updated_at').notNullable().defaultTo(knex.fn.now())
+    })
+    .then(() => {
+      return knex.raw(`
+        CREATE TRIGGER set_updated_at BEFORE UPDATE
+        ON permit.${tableName} FOR EACH ROW EXECUTE FUNCTION permit.set_updated_at()
+      `)
     })
     .then(() => {
       // Matches the row inserted by the original production migration:
