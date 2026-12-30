@@ -1,18 +1,26 @@
 const tableName = 'licence_unregistrations'
 
 export function up(knex) {
-  return knex.schema.withSchema('water').createTable(tableName, (table) => {
-    // Primary Key
-    table.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'))
+  return knex.schema
+    .withSchema('water')
+    .createTable(tableName, (table) => {
+      // Primary Key
+      table.uuid('id').primary().defaultTo(knex.raw('gen_random_uuid()'))
 
-    // Data
-    table.uuid('created_by').notNullable()
-    table.uuid('licence_id').notNullable()
+      // Data
+      table.uuid('created_by').notNullable()
+      table.uuid('licence_id').notNullable()
 
-    // Timestamps
-    table.timestamp('created_at', { useTz: false }).notNullable().defaultTo(knex.fn.now())
-    table.timestamp('updated_at').notNullable().defaultTo(knex.fn.now())
-  })
+      // Timestamps
+      table.timestamp('created_at', { useTz: false }).notNullable().defaultTo(knex.fn.now())
+      table.timestamp('updated_at').notNullable().defaultTo(knex.fn.now())
+    })
+    .then(() => {
+      return knex.raw(`
+        CREATE TRIGGER set_updated_at BEFORE UPDATE
+        ON water.${tableName} FOR EACH ROW EXECUTE FUNCTION water.set_updated_at()
+      `)
+    })
 }
 
 export function down(knex) {

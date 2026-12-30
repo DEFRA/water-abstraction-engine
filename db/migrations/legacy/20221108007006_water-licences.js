@@ -1,31 +1,39 @@
 const tableName = 'licences'
 
 export function up(knex) {
-  return knex.schema.withSchema('water').createTable(tableName, (table) => {
-    // Primary Key
-    table.uuid('licence_id').primary().defaultTo(knex.raw('gen_random_uuid()'))
+  return knex.schema
+    .withSchema('water')
+    .createTable(tableName, (table) => {
+      // Primary Key
+      table.uuid('licence_id').primary().defaultTo(knex.raw('gen_random_uuid()'))
 
-    // Data
-    table.uuid('region_id').notNullable()
-    table.string('licence_ref').notNullable().unique()
-    table.string('application_number')
-    table.boolean('is_water_undertaker').notNullable()
-    table.jsonb('regions').notNullable()
-    table.date('start_date').notNullable()
-    table.date('expired_date')
-    table.date('issue_date')
-    table.date('lapsed_date')
-    table.date('revoked_date')
-    table.boolean('suspend_from_billing').notNullable().defaultTo(false)
-    table.boolean('is_test').notNullable().defaultTo(false)
-    table.string('include_in_supplementary_billing').notNullable().defaultTo('no')
-    table.boolean('include_in_sroc_supplementary_billing').notNullable().defaultTo(false)
-    table.boolean('include_in_sroc_tpt_supplementary_billing').notNullable().defaultTo(false)
+      // Data
+      table.uuid('region_id').notNullable()
+      table.string('licence_ref').notNullable().unique()
+      table.string('application_number')
+      table.boolean('is_water_undertaker').notNullable()
+      table.jsonb('regions').notNullable()
+      table.date('start_date').notNullable()
+      table.date('expired_date')
+      table.date('issue_date')
+      table.date('lapsed_date')
+      table.date('revoked_date')
+      table.boolean('suspend_from_billing').notNullable().defaultTo(false)
+      table.boolean('is_test').notNullable().defaultTo(false)
+      table.string('include_in_supplementary_billing').notNullable().defaultTo('no')
+      table.boolean('include_in_sroc_supplementary_billing').notNullable().defaultTo(false)
+      table.boolean('include_in_sroc_tpt_supplementary_billing').notNullable().defaultTo(false)
 
-    // Legacy timestamps
-    table.timestamp('date_created', { useTz: false }).notNullable().defaultTo(knex.fn.now())
-    table.timestamp('date_updated', { useTz: false }).notNullable().defaultTo(knex.fn.now())
-  })
+      // Legacy timestamps
+      table.timestamp('date_created', { useTz: false }).notNullable().defaultTo(knex.fn.now())
+      table.timestamp('date_updated', { useTz: false }).notNullable().defaultTo(knex.fn.now())
+    })
+    .then(() => {
+      return knex.raw(`
+        CREATE TRIGGER set_date_updated BEFORE UPDATE
+        ON water.${tableName} FOR EACH ROW EXECUTE FUNCTION water.set_date_updated()
+      `)
+    })
 }
 
 export function down(knex) {

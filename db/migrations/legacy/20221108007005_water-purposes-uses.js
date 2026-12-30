@@ -1,21 +1,29 @@
 const tableName = 'purposes_uses'
 
 export function up(knex) {
-  return knex.schema.withSchema('water').createTable(tableName, (table) => {
-    // Primary Key
-    table.uuid('purpose_use_id').primary().defaultTo(knex.raw('gen_random_uuid()'))
+  return knex.schema
+    .withSchema('water')
+    .createTable(tableName, (table) => {
+      // Primary Key
+      table.uuid('purpose_use_id').primary().defaultTo(knex.raw('gen_random_uuid()'))
 
-    // Data
-    table.string('legacy_id').notNullable().unique()
-    table.string('description').notNullable()
-    table.string('loss_factor').notNullable()
-    table.boolean('is_two_part_tariff').notNullable().defaultTo(false)
-    table.boolean('is_test').notNullable().defaultTo(false)
+      // Data
+      table.string('legacy_id').notNullable().unique()
+      table.string('description').notNullable()
+      table.string('loss_factor').notNullable()
+      table.boolean('is_two_part_tariff').notNullable().defaultTo(false)
+      table.boolean('is_test').notNullable().defaultTo(false)
 
-    // Legacy timestamps
-    table.timestamp('date_created', { useTz: false }).notNullable().defaultTo(knex.fn.now())
-    table.timestamp('date_updated', { useTz: false }).notNullable().defaultTo(knex.fn.now())
-  })
+      // Legacy timestamps
+      table.timestamp('date_created', { useTz: false }).notNullable().defaultTo(knex.fn.now())
+      table.timestamp('date_updated', { useTz: false }).notNullable().defaultTo(knex.fn.now())
+    })
+    .then(() => {
+      return knex.raw(`
+        CREATE TRIGGER set_date_updated BEFORE UPDATE
+        ON water.${tableName} FOR EACH ROW EXECUTE FUNCTION water.set_date_updated()
+      `)
+    })
 }
 
 export function down(knex) {

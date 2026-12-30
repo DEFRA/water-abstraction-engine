@@ -1,36 +1,44 @@
 const tableName = 'charge_versions'
 
 export function up(knex) {
-  return knex.schema.withSchema('water').createTable(tableName, (table) => {
-    // Primary Key
-    table.uuid('charge_version_id').primary().defaultTo(knex.raw('gen_random_uuid()'))
+  return knex.schema
+    .withSchema('water')
+    .createTable(tableName, (table) => {
+      // Primary Key
+      table.uuid('charge_version_id').primary().defaultTo(knex.raw('gen_random_uuid()'))
 
-    // Data
-    table.string('licence_ref').notNullable()
-    table.string('scheme').notNullable()
-    table.string('external_id').unique()
-    table.integer('version_number').notNullable()
-    table.date('start_date').notNullable()
-    table.string('status').notNullable()
-    table.boolean('apportionment')
-    table.boolean('error').notNullable().defaultTo(false)
-    table.date('end_date')
-    table.date('billed_upto_date')
-    table.integer('region_code').notNullable()
-    table.string('source').notNullable()
-    table.boolean('is_test').notNullable().defaultTo(false)
-    table.uuid('company_id')
-    table.uuid('invoice_account_id')
-    table.uuid('change_reason_id')
-    table.jsonb('created_by')
-    table.jsonb('approved_by')
-    table.uuid('licence_id').notNullable()
-    table.uuid('note_id')
+      // Data
+      table.string('licence_ref').notNullable()
+      table.string('scheme').notNullable()
+      table.string('external_id').unique()
+      table.integer('version_number').notNullable()
+      table.date('start_date').notNullable()
+      table.string('status').notNullable()
+      table.boolean('apportionment')
+      table.boolean('error').notNullable().defaultTo(false)
+      table.date('end_date')
+      table.date('billed_upto_date')
+      table.integer('region_code').notNullable()
+      table.string('source').notNullable()
+      table.boolean('is_test').notNullable().defaultTo(false)
+      table.uuid('company_id')
+      table.uuid('invoice_account_id')
+      table.uuid('change_reason_id')
+      table.jsonb('created_by')
+      table.jsonb('approved_by')
+      table.uuid('licence_id').notNullable()
+      table.uuid('note_id')
 
-    // Legacy timestamps
-    table.timestamp('date_created', { useTz: false }).notNullable().defaultTo(knex.fn.now())
-    table.timestamp('date_updated', { useTz: false }).notNullable().defaultTo(knex.fn.now())
-  })
+      // Legacy timestamps
+      table.timestamp('date_created', { useTz: false }).notNullable().defaultTo(knex.fn.now())
+      table.timestamp('date_updated', { useTz: false }).notNullable().defaultTo(knex.fn.now())
+    })
+    .then(() => {
+      return knex.raw(`
+        CREATE TRIGGER set_date_updated BEFORE UPDATE
+        ON water.${tableName} FOR EACH ROW EXECUTE FUNCTION water.set_date_updated()
+      `)
+    })
 }
 
 export function down(knex) {
