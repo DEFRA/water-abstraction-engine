@@ -5,34 +5,45 @@ export function up(knex) {
     // If it was a simple check constraint we could have used https://knexjs.org/guide/schema-builder.html#checks
     // But because of the complexity of the constraint we have had to drop to using raw() to add the constraint after
     // Knex has created the table.
-    knex.schema.withSchema('crm_v2').createTable(tableName, (table) => {
-      // Primary Key
-      table.uuid('document_role_id').primary().defaultTo(knex.raw('gen_random_uuid()'))
+    knex.schema
+      .withSchema('crm_v2')
+      .createTable(tableName, (table) => {
+        // Primary Key
+        table.uuid('document_role_id').primary().defaultTo(knex.raw('gen_random_uuid()'))
 
-      // Data
-      table.uuid('document_id').notNullable()
-      table.uuid('company_id')
-      table.uuid('contact_id')
-      table.uuid('address_id')
-      table.uuid('role_id').notNullable()
-      table.date('start_date').notNullable()
-      table.date('end_date')
-      table.uuid('invoice_account_id')
-      table.boolean('is_test').notNullable().defaultTo(false)
+        // Data
+        table.uuid('document_id').notNullable()
+        table.uuid('company_id')
+        table.uuid('contact_id')
+        table.uuid('address_id')
+        table.uuid('role_id').notNullable()
+        table.date('start_date').notNullable()
+        table.date('end_date')
+        table.uuid('invoice_account_id')
+        table.boolean('is_test').notNullable().defaultTo(false)
 
-      // Legacy timestamps
-      table.timestamp('date_created').notNullable().defaultTo(knex.fn.now())
-      table.timestamp('date_updated').notNullable().defaultTo(knex.fn.now())
+        // Legacy timestamps
+        table.timestamp('date_created').notNullable().defaultTo(knex.fn.now())
+        table.timestamp('date_updated').notNullable().defaultTo(knex.fn.now())
 
-      // Constraints
-      table.unique(['document_id', 'role_id', 'start_date'], { useConstraint: true })
-    }).raw(`
-      ALTER TABLE crm_v2.document_roles
-      ADD CONSTRAINT company_or_invoice_account
-      CHECK (
-        ((company_id IS NOT NULL AND address_id IS NOT NULL) OR invoice_account_id IS NOT NULL)
-      );
-    `)
+        // Constraints
+        table.unique(['document_id', 'role_id', 'start_date'], { useConstraint: true })
+      })
+      .then(() => {
+        return knex.raw(`
+          ALTER TABLE crm_v2.document_roles
+          ADD CONSTRAINT company_or_invoice_account
+          CHECK (
+            ((company_id IS NOT NULL AND address_id IS NOT NULL) OR invoice_account_id IS NOT NULL)
+          );
+        `)
+      })
+      .then(() => {
+        return knex.raw(`
+          CREATE TRIGGER set_date_updated BEFORE UPDATE
+          ON crm_v2.${tableName} FOR EACH ROW EXECUTE FUNCTION crm_v2.set_date_updated()
+        `)
+      })
   )
 }
 
